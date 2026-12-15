@@ -1,175 +1,236 @@
-import java.util.Scanner;
-import java.util.Random;
-class BloodlineLedger {
- int[] page_table = new int[256];
- int page_count;
- int process_id;
-}
-public class Main {
- static final int MAX_PAGES = 256;
- static final int MAX_PROCESSES = 10;
- static BloodlineLedger[] covens =
- new BloodlineLedger[MAX_PROCESSES];
-9
- static int total_covens = 0;
- static int[] territory_registry = new int[MAX_PAGES];
- static Random rand = new Random();
- // Initialize registry
- public static void initRegistry() {
- for (int i = 0; i < MAX_PAGES; i++) {
- territory_registry[i] = 0;
- }
- }
- // Allocate territory
- public static int allocateTerritory() {
- for (int i = 0; i < MAX_PAGES; i++) {
- if (territory_registry[i] == 0) {
- territory_registry[i] = -1;
- return i;
- }
- }
- return -1;
- }
- // Create coven
- public static void createVampire(int pid) {
- if (total_covens >= MAX_PROCESSES) {
- System.out.println("ERROR: Maximum covens reached!");
- return;
- }
- // Prevent duplicate IDs
- for (int i = 0; i < total_covens; i++) {
- if (covens[i].process_id == pid) {
- System.out.println("ERROR: Coven ID already exists!");
- return;
- }
- }
- BloodlineLedger newCoven = new BloodlineLedger();
- newCoven.process_id = pid;
- newCoven.page_count = rand.nextInt(20) + 5;
- for (int i = 0; i < MAX_PAGES; i++) {
- newCoven.page_table[i] = -1;
- }
- int allocated = 0;
- for (int i = 0; i < newCoven.page_count; i++) {
- int frame = allocateTerritory();
- if (frame != -1) {
- newCoven.page_table[i] = frame;
-10
- territory_registry[frame] = pid;
- allocated++;
- } else {
- break;
- }
- }
- // Store only after allocation
- covens[total_covens] = newCoven;
- total_covens++;
- System.out.println(
- "SUCCESS: Coven " + pid + " registered: "
- + allocated + "/" + newCoven.page_count
- + " lineages allocated."
- );
- }
- // Display territory registry
- public static void displayRegistry() {
- int used = 0;
- System.out.println("\nTERRITORY REGISTRY (256 slots)");
- System.out.println("+------+--------+---------+");
- System.out.println("| Slot | Status | Coven |");
- System.out.println("+------+--------+---------+");
- for (int i = 0; i < MAX_PAGES; i++) {
- System.out.printf("| %4d |", i);
- if (territory_registry[i] == 0) {
- System.out.println(" FREE | - |");
- } else {
- System.out.printf(" USED | %5d |%n",
- territory_registry[i]);
- used++;
- }
- }
- System.out.println("+------+--------+---------+");
- System.out.printf(
- "Usage: %d/%d slots used (%.2f%%)%n",
- used, MAX_PAGES,
- (float) used / MAX_PAGES * 100
- );
- }
- // Display bloodline ledger
- public static void displayBloodlineLedger(int pid) {
- for (int p = 0; p < total_covens; p++) {
- if (covens[p].process_id == pid) {
- System.out.println(
-11
- "\nBLOODLINE LEDGER FOR COVEN " + pid
- );
- System.out.println("+----------+----------+");
- System.out.println("| Lineage | Territory|");
- System.out.println("+----------+----------+");
- for (int i = 0; i < covens[p].page_count; i++) {
- System.out.printf(
- "| %8d | %8d |%n",
- i, covens[p].page_table[i]
- );
- }
- System.out.println("+----------+----------+");
- return;
- }
- }
- System.out.println("ERROR: Coven not found!");
- }
- // Main method
- public static void main(String[] args) {
- Scanner scanner = new Scanner(System.in);
- initRegistry();
- System.out.println(
- "THE SANGUINE REGISTRY (JAVA EDITION)"
- );
- System.out.println("====================================");
- while (true) {
- System.out.println("\nMAIN MENU");
- System.out.println("1. Register Coven / Vampire");
- System.out.println("2. Show Bloodline Ledger");
- System.out.println("3. Show Territory Registry");
- System.out.println("4. Exit");
- System.out.print("Choice: ");
- if (!scanner.hasNextInt()) {
- System.out.println("Invalid input! Enter a number.");
- scanner.next();
- continue;
- }
- int choice = scanner.nextInt();
- switch (choice) {
- case 1:
- System.out.print("Enter Coven ID: ");
-12
- if (scanner.hasNextInt()) {
- int pid = scanner.nextInt();
- createVampire(pid);
- } else {
- System.out.println("Invalid Coven ID!");
- scanner.next();
- }
- break;
- case 2:
- System.out.print("Enter Coven ID: ");
- if (scanner.hasNextInt()) {
- int pid = scanner.nextInt();
- displayBloodlineLedger(pid);
- } else {
- System.out.println("Invalid Coven ID!");
- scanner.next();
- }
- break;
- case 3:
- displayRegistry();
- break;
- case 4:
- System.out.println("Exiting...");
- scanner.close();
- return;
- default:
- System.out.println("Invalid choice!");
- }
- }
- }
-}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Sanguine Registry — Memory Management Simulator</title>
+  <style>
+    :root {
+      --bg: #0f0f13;
+      --panel: #1a1a22;
+      --border: #2e2e3a;
+      --accent: #b91c1c;
+      --accent-hover: #dc2626;
+      --gold: #eab308;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; padding: 20px; background: var(--bg); color: var(--text); }
+    header { text-align: center; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 15px; }
+    header h1 { margin: 0; color: var(--gold); letter-spacing: 1px; }
+    header p { margin: 5px 0 0; color: var(--muted); font-size: 0.95rem; }
+    .container { max-width: 1150px; margin: 0 auto; display: grid; grid-template-columns: 330px 1fr; gap: 20px; }
+    @media (max-width: 850px) { .container { grid-template-columns: 1fr; } }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+    h2 { margin-top: 0; font-size: 1.05rem; color: var(--gold); border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 5px; }
+    input { width: 100%; padding: 9px; border-radius: 6px; border: 1px solid var(--border); background: #111116; color: var(--text); margin-bottom: 10px; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    button { flex: 1; padding: 9px 12px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; color: #fff; background: var(--accent); transition: 0.2s; }
+    button:hover { background: var(--accent-hover); }
+    button.secondary { background: #374151; }
+    button.secondary:hover { background: #4b5563; }
+    .status { font-size: 0.85rem; padding: 10px; border-radius: 6px; background: #111116; border-left: 3px solid var(--gold); min-height: 40px; margin-bottom: 12px; }
+    .stats { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 6px; }
+    .progress-bar { width: 100%; height: 10px; background: #111116; border-radius: 5px; overflow: hidden; margin-bottom: 14px; }
+    .progress-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.3s; }
+    .grid { display: grid; grid-template-columns: repeat(16, 1fr); gap: 4px; }
+    .slot { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 0.65rem; border-radius: 4px; background: #111116; border: 1px solid #262630; color: var(--muted); cursor: default; }
+    .slot.used { color: #fff; font-weight: 700; border-color: rgba(255,255,255,0.2); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 8px; }
+    th, td { border: 1px solid var(--border); padding: 6px; text-align: center; }
+    th { background: #111116; color: var(--gold); }
+    .ledger-box { max-height: 220px; overflow-y: auto; }
+    .coven-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .badge { padding: 4px 8px; border-radius: 4px; font-size: 0.78rem; font-weight: 600; cursor: pointer; color: #fff; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>THE SANGUINE REGISTRY</h1>
+    <p>Non-Contiguous Memory Management Simulator (256 Territory Slots | Max 10 Covens | First-Fit)</p>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <h2>Coven Controls</h2>
+      <label for="covenId">Enter Coven ID (Number)</label>
+      <input type="number" id="covenId" placeholder="e.g. 101" />
+      <div class="btn-row">
+        <button onclick="createVampire()">Register Coven</button>
+        <button class="secondary" onclick="showLedgerFromInput()">Show Ledger</button>
+      </div>
+      <div class="btn-row">
+        <button class="secondary" onclick="dissolveCoven()">Dissolve Coven</button>
+        <button class="secondary" onclick="initRegistry()">Reset All</button>
+      </div>
+
+      <div class="status" id="statusMsg">Registry initialized. 256 slots free.</div>
+
+      <div class="stats">
+        <span>Territory Usage</span>
+        <span id="usageText">0 / 256 (0.00%)</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="usageBar"></div></div>
+
+      <h2>Active Covens (<span id="covenCount">0</span>/10)</h2>
+      <div class="coven-list" id="covenList"><span style="color:var(--muted);font-size:0.8rem;">None registered yet</span></div>
+
+      <h2 style="margin-top:16px;">Bloodline Ledger</h2>
+      <div class="ledger-box" id="ledgerOutput">
+        <p style="color:var(--muted);font-size:0.85rem;margin:0;">Select a coven or enter an ID to view its Lineage → Territory mapping.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Territory Registry (256 Slots — 16×16 Map)</h2>
+      <div class="grid" id="memoryGrid"></div>
+    </div>
+  </div>
+
+  <script>
+    const MAX_PAGES = 256;
+    const MAX_PROCESSES = 10;
+    const COLORS = ["#dc2626","#d97706","#059669","#2563eb","#7c3aed","#db2777","#0891b2","#65a30d","#ea580c","#4f46e5"];
+
+    let territory_registry = new Array(MAX_PAGES).fill(0);
+    let covens = [];
+
+    function initRegistry() {
+      territory_registry = new Array(MAX_PAGES).fill(0);
+      covens = [];
+      setStatus("Registry reset. All 256 territory slots are FREE.");
+      document.getElementById("ledgerOutput").innerHTML = '<p style="color:var(--muted);font-size:0.85rem;margin:0;">Select a coven to view its ledger.</p>';
+      render();
+    }
+
+    function allocateTerritory() {
+      for (let i = 0; i < MAX_PAGES; i++) {
+        if (territory_registry[i] === 0) {
+          territory_registry[i] = -1;
+          return i;
+        }
+      }
+      return -1;
+    }
+
+    function createVampire() {
+      const input = document.getElementById("covenId");
+      const pid = parseInt(input.value, 10);
+      if (isNaN(pid) || pid <= 0) return setStatus("ERROR: Enter a valid positive numeric Coven ID.");
+      if (covens.length >= MAX_PROCESSES) return setStatus("ERROR: Maximum covens (10) reached!");
+      if (covens.some(c => c.process_id === pid)) return setStatus(`ERROR: Coven ID ${pid} already exists!`);
+
+      const page_count = Math.floor(Math.random() * 20) + 5;
+      const page_table = [];
+      let allocated = 0;
+
+      for (let i = 0; i < page_count; i++) {
+        const frame = allocateTerritory();
+        if (frame !== -1) {
+          page_table.push(frame);
+          territory_registry[frame] = pid;
+          allocated++;
+        } else {
+          break;
+        }
+      }
+
+      const color = COLORS[covens.length % COLORS.length];
+      covens.push({ process_id: pid, page_count, page_table, color });
+      setStatus(`SUCCESS: Coven ${pid} registered: ${allocated}/${page_count} lineages allocated.`);
+      input.value = "";
+      render();
+      displayBloodlineLedger(pid);
+    }
+
+    function dissolveCoven() {
+      const pid = parseInt(document.getElementById("covenId").value, 10);
+      if (isNaN(pid)) return setStatus("ERROR: Enter a Coven ID to dissolve.");
+      const idx = covens.findIndex(c => c.process_id === pid);
+      if (idx === -1) return setStatus(`ERROR: Coven ${pid} not found!`);
+
+      for (let i = 0; i < MAX_PAGES; i++) {
+        if (territory_registry[i] === pid) territory_registry[i] = 0;
+      }
+      covens.splice(idx, 1);
+      setStatus(`Coven ${pid} dissolved. Its territory slots are now FREE for non-contiguous reuse.`);
+      render();
+    }
+
+    function showLedgerFromInput() {
+      const pid = parseInt(document.getElementById("covenId").value, 10);
+      if (isNaN(pid)) return setStatus("ERROR: Enter a Coven ID to inspect.");
+      displayBloodlineLedger(pid);
+    }
+
+    function displayBloodlineLedger(pid) {
+      const coven = covens.find(c => c.process_id === pid);
+      const box = document.getElementById("ledgerOutput");
+      if (!coven) {
+        setStatus(`ERROR: Coven ${pid} not found!`);
+        return;
+      }
+      let html = `<table><thead><tr><th>Lineage</th><th>Territory Slot</th></tr></thead><tbody>`;
+      for (let i = 0; i < coven.page_count; i++) {
+        const slot = coven.page_table[i] !== undefined ? coven.page_table[i] : "UNMAPPED (-1)";
+        html += `<tr><td>${i}</td><td>${slot}</td></tr>`;
+      }
+      html += `</tbody></table>`;
+      box.innerHTML = html;
+      setStatus(`Displaying Bloodline Ledger for Coven ${pid}.`);
+    }
+
+    function setStatus(msg) {
+      document.getElementById("statusMsg").textContent = msg;
+    }
+
+    function render() {
+      const grid = document.getElementById("memoryGrid");
+      grid.innerHTML = "";
+      let used = 0;
+
+      for (let i = 0; i < MAX_PAGES; i++) {
+        const div = document.createElement("div");
+        div.className = "slot";
+        const owner = territory_registry[i];
+        if (owner > 0) {
+          used++;
+          const coven = covens.find(c => c.process_id === owner);
+          div.classList.add("used");
+          div.style.background = coven ? coven.color : "#b91c1c";
+          div.title = `Slot ${i}: USED by Coven ${owner}`;
+          div.innerHTML = `<span>${i}</span><span>#${owner}</span>`;
+        } else {
+          div.title = `Slot ${i}: FREE`;
+          div.textContent = i;
+        }
+        grid.appendChild(div);
+      }
+
+      const pct = ((used / MAX_PAGES) * 100).toFixed(2);
+      document.getElementById("usageText").textContent = `${used} / ${MAX_PAGES} (${pct}%)`;
+      document.getElementById("usageBar").style.width = `${pct}%`;
+      document.getElementById("covenCount").textContent = covens.length;
+
+      const list = document.getElementById("covenList");
+      if (covens.length === 0) {
+        list.innerHTML = '<span style="color:var(--muted);font-size:0.8rem;">None registered yet</span>';
+      } else {
+        list.innerHTML = "";
+        covens.forEach(c => {
+          const b = document.createElement("span");
+          b.className = "badge";
+          b.style.background = c.color;
+          b.textContent = `Coven ${c.process_id} (${c.page_table.length}/${c.page_count})`;
+          b.onclick = () => displayBloodlineLedger(c.process_id);
+          list.appendChild(b);
+        });
+      }
+    }
+
+    render();
+  </script>
+</body>
+</html>
